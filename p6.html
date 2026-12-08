@@ -210,6 +210,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
   <ul class="collapse">
+  <li><a href="#derivatives" id="toc-derivatives" class="nav-link" data-scroll-target="#derivatives">Derivatives</a></li>
   <li><a href="#approximations" id="toc-approximations" class="nav-link" data-scroll-target="#approximations">Approximations</a></li>
   <li><a href="#errors" id="toc-errors" class="nav-link" data-scroll-target="#errors">Errors</a></li>
   </ul></li>
@@ -245,9 +246,11 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
 <section id="data-introduction" class="level3">
 <h3 class="anchored" data-anchor-id="data-introduction">Data Introduction</h3>
-<p>For this project, we will be analyzing the U.S. Dollar (USD) to Euro exchange rate for the month of November 2026. The data was obtained through the European Central Bank’s publicly available website. These rates represent the spot exchange rates at a specific point in time, determined through a daily evaluation of transactions around 14:10 CET. They are not daily or monthly average exchange rates, but rather indicative reference rates representing the market at the specific time of determination.</p>
-<p>Notably, the exchange rate data is not available on weekends or on certain holidays, a clear gap that can be addressed using numerical methods of approximation. For November 2026, there are four complete two-day weekends and twenty-one business days in total, beginning with Monday, November 2 and ending with Monday, November 30.</p>
-<div id="8f80f758" class="cell" data-execution_count="1">
+<p>For this project, we will be analyzing the U.S. Dollar (USD) to Euro exchange rate for the month of November 2026. An exchange rate is the value of one currency expressed in the units of another - for instance, a USD-to-Euro exchange rate of <span class="math inline">\(1.12\)</span> would mean that <span class="math inline">\(1.12 \text{ USD} = \text{ Euro} 1.00\)</span>.</p>
+<p>Exchange rates are commonly used to represent the relative strengths of currencies, and can be affected by any number of factors in the countries where either currency in the ratio is used, including inflation, interest rates, political conditions, and more. Because of this, exchange rates can represent important information for anyone investing in or interacting with foreign markets.</p>
+<p>The data used for this project was obtained through the European Central Bank’s publicly available website. Each value represents the reference value of 1 Euro in U.S. dollars on that day. These reference exchange rates are the result of a daily aggregation and validation process carried out by the European Central Bank around 14:10 CET, and are primarily used for accounting and tax purposes.</p>
+<p>Notably, the exchange rate data is not available on weekends, due to the European Central Bank’s employees having weekends off. The lack of weekend data presents a clear gap that can be addressed using numerical methods of approximation, and also introduces some challenges when applying these methods. For November 2026, there are four complete two-day weekends and twenty-one business days in total, beginning with Monday, November 2 and ending with Monday, November 30.</p>
+<div id="e3dee1cd" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># necessary imports</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -271,7 +274,7 @@ window.Quarto = {
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>plt.grid(zorder<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>plt.scatter(exr[<span class="st">"day_index"</span>], exr[<span class="st">"_OBS_VALUE"</span>], label<span class="op">=</span><span class="st">"Observed Data"</span>, color <span class="op">=</span> <span class="st">"black"</span>, s<span class="op">=</span><span class="dv">15</span>, zorder<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"USD to EURO exchange rate, November 2026"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Approximations of USD to EURO exchange rate, November 2026"</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exchange Rate (USD to EURO)"</span>)</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
@@ -285,17 +288,17 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The data in the set represent the exchange rate <span class="math inline">\(E\)</span> as a function of time <span class="math inline">\(t\)</span>. Since the data are discrete, they are necessarily discontinuous; however, an interpolating polynomial <span class="math inline">\(P(t)\)</span> would exist as a continuous and differentiable function that is representative of the data.</p>
+<p>Since this data is discrete, it is necessarily discontinuous; however, an interpolating polynomial <span class="math inline">\(P(t)\)</span> would exist as a continuous and differentiable function that is representative of the data.</p>
 </section>
 <section id="differentiation-and-integration" class="level3">
 <h3 class="anchored" data-anchor-id="differentiation-and-integration">Differentiation and Integration</h3>
 <p>For this dataset, the values returned from numeric differentiation would represent the change in the exchange rate over time, specifically <span class="math display">\[\frac{\text{USD per EUR}}{\text{day}}.\]</span></p>
-<p>A positive derivative would indicate that the euro was becoming more expensive in US dollars, and a negative derivative would indicate it becoming less expensive. The change in exchange rate over time is a useful quantity for market analysts and anyone performing international business.</p>
-<p>Integration on the other hand would represent the accumulated exchange rate over time, which isn’t as interpretable as its change. However, you can still use it to find the average exchange rate over a period by dividing the integral’s value by the length of its interval.</p>
+<p>A positive derivative would indicate that the euro was becoming more expensive in US dollars, and a negative derivative would indicate that it was becoming less expensive. The change in the exchange rate over time is a useful quantity for market analysts and anyone performing international business.</p>
+<p>Integration, on the other hand, would represent the accumulated exchange rate over time, which isn’t as interpretable as its change. However, you can still use it to find the average exchange rate over a period by dividing the integral’s value by the length of its interval.</p>
 </section>
 <section id="errors-and-concerns" class="level3">
 <h3 class="anchored" data-anchor-id="errors-and-concerns">Errors and Concerns</h3>
-<p>My main concern with this dataset is that it is a spot exchange rate rather than a daily average, taken at a specific time each day. As such, it may not be representative of wider trends in exchange rates. Perhaps relatedly, it also appears to be a somewhat noisy dataset. Considering how many numeric analysis methods rely on using a point’s closest neighbors to estimate its derivative or an approximation of it, I worry that the noise may become a large factor in those estimates.</p>
+<p>My main concern with this dataset is the lack of reference exchange rate data for weekends. Since many numerical methods (including numerical differentiation) perform best on evenly spaced data, the gaps will require careful consideration to address properly. However, there is an upside in the consistency of the gaps, and in the days on which they fall. For November 2026, the first and last business days of the month are both Mondays, meaning that my data consists of four 5-day runs, and Monday, November 30th by itself. Since the days on which I have data follow this somewhat periodic pattern, I can make better, more reliable decisions about which points/methods to use than if the missing days were random.</p>
 <p>As for error concerns, the dataset represents exchange rates as floating point numbers with up to five significant digits. It is unclear whether these were rounded or truncated, or even if the same method was used consistently. So, there is likely already some amount of rounding and/or truncation error in the dataset. Further operations with floating point numbers during the analysis will likely also introduce further small errors, which is important to be aware of.</p>
 </section>
 <section id="numerical-methods" class="level3">
@@ -305,19 +308,25 @@ window.Quarto = {
 <h4 class="anchored" data-anchor-id="lagrange-interpolation">Lagrange Interpolation</h4>
 <p>A Lagrange polynomial is a unique polynomial of lowest degree that interpolates a particular set of points. If it interpolates <span class="math inline">\(n+1\)</span> points, then it has degree at most <span class="math inline">\(n\)</span>. A Lagrange polynomial is given by:</p>
 <p><span class="math display">\[L(x) = \sum_{i=0}^{n} f(x_i) \prod_{\substack{j=0 \\ j \neq i}}^{n} \frac{x - x_j}{x_i - x_j}\]</span></p>
-<p>Lagrange polynomials tend to be most accurate near the interpolation points and least accurate near the midpoints between interpolation points. Outside the interval of interpolation points - that is, if <span class="math inline">\(L_n(x)\)</span> interpolates <span class="math inline">\((x_0, f(x_0)), \dots , (x_n, f(x_n))\)</span>, the interval <span class="math inline">\([x_0, x_n]\)</span> - Lagrange polynomials tend to deviate very rapidly from reasonable approximation predictions. If a high-degree Lagrange polynomial is used, one that interpolates a very large number of points, it also can exhibit an interesting behavior in their endpoint-adjacent intervals where they diverge sharply from reasonable predictions.</p>
+<p>Lagrange polynomials tend to be most accurate near the interpolation points and least accurate near the midpoints between interpolation points. Outside the interval of interpolation points - that is, outside <span class="math inline">\([x_0, x_n]\)</span> when <span class="math inline">\(L_n(x)\)</span> interpolates <span class="math inline">\((x_0, f(x_0)), \dots, (x_n, f(x_n))\)</span> - Lagrange polynomials tend to deviate very rapidly from reasonable estimates. If a high-degree Lagrange polynomial is used, one that interpolates a very large number of points, it can also exhibit an interesting behavior called Runge’s Phenomenon, where predictions between interpolation points near the endpoints of the interval oscillate wildly between implausibly high and low values due to overfitting.</p>
 </section>
 <section id="hermite-interpolation" class="level4">
 <h4 class="anchored" data-anchor-id="hermite-interpolation">Hermite Interpolation</h4>
 <p>A Hermite polynomial is a type of interpolating polynomial based on Lagrange polynomials. Like Lagrange polynomials, Hermite polynomials interpolate each point used in their construction. They also interpolate the derivative at each point, ensuring that <span class="math inline">\(H'(x) = f'(x)\)</span>. In this way, they use two pieces of information about each point used in their construction, ultimately creating a polynomial approximation of at most degree <span class="math inline">\(2n+1\)</span> when interpolating <span class="math inline">\(n+1\)</span> points.</p>
-<p>Like Lagrange polynomials, Hermite polynomials tend to be most accurate immediately around their interpolation points and least accurate near the midpoints of adjacent pairs of interpolation points. They also tend to quickly depart from reasonable estimates outside of the wider interpolation interval, and are prone to the same endpoint interval divergence behavior as Lagrange polynomials. The behavior is more pronounced when interpolating the same number of points, since a Hermite approximation is almost twice the degree of a Lagrange polynomial interpolating the same points.</p>
+<p>Like Lagrange polynomials, Hermite polynomials tend to be most accurate immediately around their interpolation points and least accurate near the midpoints of adjacent pairs of interpolation points. They also tend to quickly depart from reasonable estimates outside of the wider interpolation interval, and are prone to Runge’s Phenomenon like Lagrange polynomials. The behavior is even more pronounced when interpolating the same number of points, since a Hermite approximation is almost twice the degree of a Lagrange polynomial interpolating the same set of points.</p>
 <section id="numerical-derivatives" class="level5">
 <h5 class="anchored" data-anchor-id="numerical-derivatives">Numerical Derivatives</h5>
 <p>Hermite polynomial approximations require the <span class="math inline">\(f'(x_i)\)</span> value for each interpolated <span class="math inline">\(x_i\)</span>. When working with discrete numeric data, obtaining these values is not as simple as taking the derivative of a function. Instead, the derivative must be approximated using numerical differentiation, a process that, in essence, estimates the derivative of a point <span class="math inline">\(x_0\)</span> based on the <span class="math inline">\(f(x_0)\)</span> values of known points near <span class="math inline">\(x_0\)</span>, weighted by the distance of each point from <span class="math inline">\(x_0\)</span>.</p>
-<p>As an example, below is the 5-point midpoint derivative approximation formula:</p>
+<p>As an example, below is the 5-point midpoint derivative approximation formula, used to estimate the derivative of Wednesday exchange rates:</p>
 <p><span class="math display">\[f'(x_0) \approx \frac{8f(x_0+h)-8f(x_0-h) - f(x_0+2h) + f(x_0-2h)}{12h}\]</span></p>
 <p>This approximation is not exact; it has the error <span class="math inline">\(\frac{4f^{(5)}(\xi)(h)^4}{5!}\)</span>, with <span class="math inline">\(\xi \in (x_0 -2h, x_0+2h)\)</span>. Since <span class="math inline">\(h^4\)</span> is the only variable component of the error, it converges to the true derivative value proportionately to <span class="math inline">\(O(h^4)\)</span>.</p>
 <p>While this is an example of a numerical derivative approximation formula, it is not usable in situations where <span class="math inline">\(x_0\)</span> does not have <span class="math inline">\(2\)</span> evenly spaced neighbors on either side. In situations like this or in other similar situations, different formulas with different convergence rates must be chosen, making numeric differentiation a dynamic process with no single formulaic solution.</p>
+<p>For this project, 4 formulas in total will be used. In addition to the one above, the following unbalanced 5-point formula will be used to estimate the derivative of Tuesday and Thursday exchange rates:</p>
+<p><span class="math display">\[f'(x) = \frac{1}{42h}\left[-18f(x-h)-5f(x)+18f(x+h)+9f(x+2h)-4f(x+3h)\right]\]</span></p>
+<p>The following 5-point endpoint formula will be used for Fridays and most Mondays:</p>
+<p><span class="math display">\[f'(x) = \frac{1}{12h}\left[-25f(x)+48f(x+h)-36f(x+2h)+16f(x+3h)-3f(x+4h)\right]\]</span></p>
+<p>And the simple backwards difference formula will be used for Monday 11/30:</p>
+<p><span class="math display">\[f'(x) = \frac{x-(x-h)}{h}\]</span></p>
 </section>
 </section>
 <section id="spline-interpolation" class="level4">
@@ -330,19 +339,19 @@ window.Quarto = {
 <p>All three of the previously discussed polynomial approximations have different error bounds.</p>
 <p>Lagrange error is given by:</p>
 <p><span class="math inline">\(R(x) \le |\frac{f^{(n+1)}(\xi_z)}{(n+1)!}\prod_{i=0}^{n}(x-x_i)|\)</span>, with <span class="math inline">\(\xi_z \in (x_0, x_n)\)</span></p>
-<p>The error bound depends on the <span class="math inline">\(n+1\)</span>th derivative of the unknown function and on an <span class="math inline">\(n+1\)</span> factor product of the distances between <span class="math inline">\(x\)</span> and the <span class="math inline">\(n+1\)</span> data points. It uses information over the entire <span class="math inline">\([x_0,x_n]\)</span> interval in every prediction. This could lead to substantial error if points far away from the estimated points are given undue influence, as well as accumulating floating point error in extremely high degree polynomials.</p>
+<p>The error bound depends on the <span class="math inline">\(n+1\)</span>th derivative of the unknown function and on a product of <span class="math inline">\(n+1\)</span> factors representing the distances between <span class="math inline">\(x\)</span> and the <span class="math inline">\(n+1\)</span> data points. It uses information over the entire <span class="math inline">\([x_0,x_n]\)</span> interval in every prediction. This could lead to substantial error if points far away from the estimated points are given undue influence, as well as to the accumulation of floating-point error in extremely high-degree polynomials.</p>
 <p>For the Hermite polynomial, the error bound is given by:</p>
 <p><span class="math inline">\(R(x) \le |\frac{f^{(2n+2)}(\xi_x)}{(2n+2)!}\prod_{i=0}^{n}(x-x_i)^2|\)</span>, with <span class="math inline">\(\xi_z \in (x_0,x_n)\)</span></p>
 <p>This error bound depends on the <span class="math inline">\(2n+2\)</span>th derivative and on a squared product involving every interpolation point. In the full construction, every data point contributes both its value and derivative, for <span class="math inline">\(2n+2\)</span> pieces of information. Like the Lagrange polynomial, information from every interpolation point is used in every approximated value. Although this extra derivative information should reduce the error in principle, the derivatives used in its construction were themselves estimates. Therefore, the polynomial’s accuracy may depend on the accuracy of the derivatives used to construct it.</p>
 <p>For the cubic spline, the error bound is given by:</p>
 <p><span class="math inline">\(\frac{5M}{384}h^4\)</span> where <span class="math inline">\(\max\limits_{a \le x \le b}|f^{(4)}(x)| \le M\)</span> and <span class="math inline">\(\max\limits_{0 \le j \le n}(x_{j+1}-x_j) = h\)</span></p>
-<p>The error bound is controlled by the fourth derivative of the unknown function and the fourth power of the interval width <span class="math inline">\(h\)</span>. Unlike the Lagrange and Hermite polynomials, each segment in a spline is influenced only by the points on either end of the subinterval it covers, making its estimates unaffected by distant points, and keeps the degree of the approximation low. In this case, the maximum interval width is <span class="math inline">\(h=3\)</span>, due to the unknown weekend exchange rate values.</p>
-<p>Looking at these error bounds, I predict that the cubic spline will be the best method to use here. Unlike the Lagrange and Hermite polynomials, which account for the value (and, in the case of the Hermite polynomial, the derivative of) every interpolation point in one polynomial, the cubic spline instead accounts for only the local endpoints of each segment. This cuts out the influence of interpolated points that are very far from the point you are estimating, and can prevent unusual endpoint behavior when interpolating a large number of points.</p>
+<p>The error bound is controlled by the fourth derivative of the unknown function and the fourth power of the interval width <span class="math inline">\(h\)</span>. Unlike the Lagrange and Hermite polynomials, each segment in a spline is influenced only by the points on either end of the subinterval it covers, making its estimates unaffected by distant points and keeping the degree of the approximation low. In this case, the maximum interval width is <span class="math inline">\(h=3\)</span>, due to the unknown weekend exchange rate values.</p>
+<p>Looking at these error bounds, I predict that the cubic spline will be the best method to use here. Unlike the Lagrange and Hermite polynomials, which account for the value of every interpolation point in one polynomial (and, in the case of the Hermite polynomial, its derivative), the cubic spline instead accounts for only the local endpoints of each segment. This cuts out the influence of interpolated points that are very far from the point you are estimating, and avoids Runge’s Phenomenon when interpolating a large number of points.</p>
 </section>
 </section>
 <section id="performance-prediction" class="level3">
 <h3 class="anchored" data-anchor-id="performance-prediction">Performance Prediction</h3>
-<p>Based on what we know about each interpolating polynomial’s strengths, weaknesses, and error terms, I predict the natural cubic spline will be the best approximation within the interval due to its ability to safely interpolate every point and interval-proportionate error term. However, by nature it cannot be used outside of the interval - for approximations beyond the month of November 2026, I predict that a Hermite polynomial interpolating fewer points than a Lagrange polynomial of the same degree will perform better due to its use of derivative information. Even so, I would be hesitant to use either high-degree polynomial approximation more than a single day outside of the interval.</p>
+<p>Based on what we know about each interpolating polynomial’s strengths, weaknesses, and error terms, I predict the natural cubic spline will be the best approximation within the interval due to its ability to safely interpolate every point and the proportionality of its error term to the interval width. However, by nature it cannot be used outside of the interval - for approximations beyond the month of November 2026, I predict that a Hermite polynomial interpolating fewer points than a Lagrange polynomial of the same degree will perform better due to its use of derivative information. Even so, I would be hesitant to use either high-degree polynomial approximation more than a single day outside of the interval.</p>
 </section>
 </section>
 <section id="computer-program" class="level2">
@@ -363,7 +372,7 @@ window.Quarto = {
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function to evaluate a symbolic expression for a list of input values. This function is used to evaluate the spline, Lagrange, and Hermite approximations at the desired points.</p>
-<div id="4b980626" class="cell" data-execution_count="2">
+<div id="4ffb650d" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evalExpression(f, symb, input_vals):</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">'''</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Evaluates the provided single-variable expression for a list of input values. Takes a symbolic expression f, symbol sym, and array-like input_vals as input. Returns a list of the output values.</span></span>
@@ -386,7 +395,7 @@ window.Quarto = {
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function to approximate the derivative of a function at a given point using a set of candidate functions.</p>
-<div id="3f941050" class="cell" data-execution_count="3">
+<div id="da54f82c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># define derive</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> derive(f_vals, x_0, x_start, step, candidate_functions, verbose<span class="op">=</span><span class="va">False</span>):</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
@@ -482,7 +491,7 @@ window.Quarto = {
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Definitions of candidate functions for derivative approximation.</p>
-<div id="7dca3acb" class="cell" data-execution_count="4">
+<div id="b95c592a" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># define all candidate functions</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fprime_1(i, step, vals, verbose<span class="op">=</span><span class="va">False</span>):</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
@@ -695,7 +704,38 @@ window.Quarto = {
 <span id="cb4-210"><a href="#cb4-210" aria-hidden="true" tabindex="-1"></a>    <span class="co"># approximate the derivative</span></span>
 <span id="cb4-211"><a href="#cb4-211" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
 <span id="cb4-212"><a href="#cb4-212" aria-hidden="true" tabindex="-1"></a>        <span class="dv">18</span> <span class="op">*</span> fp1 <span class="op">+</span> <span class="dv">5</span> <span class="op">*</span> f0 <span class="op">-</span> <span class="dv">18</span> <span class="op">*</span> fm1 <span class="op">-</span> <span class="dv">9</span> <span class="op">*</span> fm2 <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> fm3</span>
-<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> (<span class="dv">42</span> <span class="op">*</span> step)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> (<span class="dv">42</span> <span class="op">*</span> step)</span>
+<span id="cb4-214"><a href="#cb4-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-215"><a href="#cb4-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-216"><a href="#cb4-216" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fprime_8(i, step, vals, verbose<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb4-217"><a href="#cb4-217" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb4-218"><a href="#cb4-218" aria-hidden="true" tabindex="-1"></a><span class="co">    Approximate f'(x) using a backward difference formula, for 11/30 in the Final Project specifically.</span></span>
+<span id="cb4-219"><a href="#cb4-219" aria-hidden="true" tabindex="-1"></a><span class="co">    O(h) convergence, farthest step = 3.</span></span>
+<span id="cb4-220"><a href="#cb4-220" aria-hidden="true" tabindex="-1"></a><span class="co">    Takes integer grid index i, step size h, and a dictionary of function values </span></span>
+<span id="cb4-221"><a href="#cb4-221" aria-hidden="true" tabindex="-1"></a><span class="co">    keyed by integer grid index.</span></span>
+<span id="cb4-222"><a href="#cb4-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-223"><a href="#cb4-223" aria-hidden="true" tabindex="-1"></a><span class="co">    Note: unlike the other derivative functions, this one automatically substitutes h = 3h for ease of use in</span></span>
+<span id="cb4-224"><a href="#cb4-224" aria-hidden="true" tabindex="-1"></a><span class="co">    the Final Project specifically.</span></span>
+<span id="cb4-225"><a href="#cb4-225" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb4-226"><a href="#cb4-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-227"><a href="#cb4-227" aria-hidden="true" tabindex="-1"></a>    <span class="co"># fetch required f(x) values from the vals dictionary</span></span>
+<span id="cb4-228"><a href="#cb4-228" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb4-229"><a href="#cb4-229" aria-hidden="true" tabindex="-1"></a>        fm3 <span class="op">=</span> vals[i <span class="op">-</span> <span class="dv">3</span>]</span>
+<span id="cb4-230"><a href="#cb4-230" aria-hidden="true" tabindex="-1"></a>        f0  <span class="op">=</span> vals[i]</span>
+<span id="cb4-231"><a href="#cb4-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-232"><a href="#cb4-232" aria-hidden="true" tabindex="-1"></a>    <span class="co"># return None if any of the required values are not found</span></span>
+<span id="cb4-233"><a href="#cb4-233" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">KeyError</span>:</span>
+<span id="cb4-234"><a href="#cb4-234" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> verbose:</span>
+<span id="cb4-235"><a href="#cb4-235" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="st">"(8) Input values not found in vals dictionary."</span>)</span>
+<span id="cb4-236"><a href="#cb4-236" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb4-237"><a href="#cb4-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-238"><a href="#cb4-238" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> verbose:</span>
+<span id="cb4-239"><a href="#cb4-239" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"(8) is valid."</span>)</span>
+<span id="cb4-240"><a href="#cb4-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-241"><a href="#cb4-241" aria-hidden="true" tabindex="-1"></a>    <span class="co"># approximate the derivative</span></span>
+<span id="cb4-242"><a href="#cb4-242" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb4-243"><a href="#cb4-243" aria-hidden="true" tabindex="-1"></a>        f0 <span class="op">-</span> fm3</span>
+<span id="cb4-244"><a href="#cb4-244" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">/</span> (<span class="dv">3</span> <span class="op">*</span> step)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -715,8 +755,8 @@ window.Quarto = {
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A function to compute divided difference, with the addition of a cache to store previously computed divided differences.</p>
-<div id="e524c7a2" class="cell" data-execution_count="5">
+<p>A function to compute a divided difference, with the addition of a cache to store previously computed divided differences.</p>
+<div id="83a58473" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">## divided differences</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (modified to store previously computed divided differences in a cache to avoid recomputation)</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> divided_diff(vals, x0, depth<span class="op">=</span><span class="dv">1</span>, mode<span class="op">=</span><span class="st">"base"</span>, cache<span class="op">=</span><span class="va">None</span>): <span class="co"># x0 == the index of x0</span></span>
@@ -769,7 +809,7 @@ window.Quarto = {
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function to generate a Lagrange polynomial that interpolates the specified points in the input table of values.</p>
-<div id="d6fe1518" class="cell" data-execution_count="6">
+<div id="5cf30b59" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Lagrange interpolation</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (modified to take a table of values as input instead of a function)</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> doLagrange(vals_table, interpolation_points, symb):</span>
@@ -823,7 +863,7 @@ window.Quarto = {
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function to generate a Hermite polynomial for the selected interpolation points. Derivatives are estimated using derive().</p>
-<div id="6b826d63" class="cell" data-execution_count="7">
+<div id="344a6df7" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> doHermite(vals_table, interpolation_points, symb):</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Generate a Hermite polynomial for the selected (x, f(x)) points.</span></span>
@@ -918,7 +958,7 @@ window.Quarto = {
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function to generate a natural boundary cubic spline through the selected x-values in vals_table.</p>
-<div id="bd44ce1d" class="cell" data-execution_count="8">
+<div id="ff381a3b" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> doSpline(vals_table, interpolation_points, symb):</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">'''</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Generate a natural boundary cubic spline through the selected x-values in vals_table.</span></span>
@@ -999,34 +1039,35 @@ window.Quarto = {
 <section id="computation" class="level3">
 <h3 class="anchored" data-anchor-id="computation">Computation</h3>
 <p>With all of our functions defined, we can perform the setup needed to compute the spline, Lagrange, and Hermite approximations for the exchange rate data.</p>
-<div id="1f3fc85e" class="cell" data-execution_count="9">
+<div id="1ace1011" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># define the candidate functions dictionary for derive()</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>function_dict <span class="op">=</span> {</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: [ fprime_1, <span class="dv">2</span>, <span class="dv">1</span>], <span class="co"># {number: [function, order of convergence, # of steps to furthest point]}</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: [ fprime_2, <span class="dv">1</span>, <span class="dv">3</span>],</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">3</span>: [ fprime_3, <span class="dv">4</span>, <span class="dv">2</span>],</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>: [ fprime_4, <span class="dv">4</span>, <span class="dv">4</span>],</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">5</span>: [ fprime_5, <span class="dv">3</span>, <span class="dv">3</span>],</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="dv">6</span>: [ fprime_6, <span class="dv">4</span>, <span class="dv">4</span>],</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="dv">7</span>: [ fprime_7, <span class="dv">3</span>, <span class="dv">3</span>]</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for spline interpolation</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># we can use every point with the spline</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>exr_tuples_all <span class="op">=</span> [(r[<span class="dv">5</span>], r[<span class="dv">2</span>]) <span class="cf">for</span> r <span class="kw">in</span> exr.itertuples()] <span class="co"># (day_index, exchange_rate)</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for Lagrange interpolation</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># for Lagrange: use every Monday and Friday to avoid an extremely high degree polynomial</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>exr_tuples_short <span class="op">=</span> [t <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all <span class="cf">if</span> (t[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span>)<span class="op">%</span><span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> (t[<span class="dv">0</span>]<span class="op">+</span> <span class="dv">1</span>)<span class="op">%</span><span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span>] <span class="co"># modulo arithmetic condition: </span></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>                                                                                        <span class="co"># filter to points whose day index is evenly divisible by n</span></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for Hermite interpolation</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co"># for Hermite: use every Monday to avoid an extremely high degree polynomial</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co"># interpolating any additional points causes extreme endpoint oscillation that overwhelms the interior of the interval</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>exr_tuples_shorter <span class="op">=</span> [t <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all <span class="cf">if</span> (t[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span>) <span class="op">%</span> <span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>function_dict <span class="op">=</span> { <span class="co"># {number: [function, order of convergence, # of steps to furthest point]}</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: [ fprime_1, <span class="dv">2</span>, <span class="dv">1</span>], <span class="co"># unused</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: [ fprime_2, <span class="dv">1</span>, <span class="dv">3</span>], <span class="co"># unused</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">3</span>: [ fprime_3, <span class="dv">4</span>, <span class="dv">2</span>], <span class="co"># 5-point midpoint (Wednesdays)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>: [ fprime_4, <span class="dv">4</span>, <span class="dv">4</span>], <span class="co"># 5-point left endpoint (most Mondays)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">5</span>: [ fprime_5, <span class="dv">3</span>, <span class="dv">3</span>], <span class="co"># 5-point unbalanced left (Tuesdays)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="dv">6</span>: [ fprime_6, <span class="dv">4</span>, <span class="dv">4</span>], <span class="co"># 5-point right endpoint (Fridays)</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="dv">7</span>: [ fprime_7, <span class="dv">3</span>, <span class="dv">3</span>], <span class="co"># 5-point unbalanced right (Thursdays)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="dv">8</span>: [ fprime_8, <span class="dv">1</span>, <span class="dv">3</span>] <span class="co"># backward difference (Monday 11/30)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for spline interpolation</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># we can use every point with the spline</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>exr_tuples_all <span class="op">=</span> [(r[<span class="dv">5</span>], r[<span class="dv">2</span>]) <span class="cf">for</span> r <span class="kw">in</span> exr.itertuples()] <span class="co"># (day_index, exchange_rate)</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for Lagrange interpolation</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co"># for Lagrange: use every Monday and Friday to avoid an extremely high degree polynomial</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>exr_tuples_short <span class="op">=</span> [t <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all <span class="cf">if</span> (t[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span>)<span class="op">%</span><span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> (t[<span class="dv">0</span>]<span class="op">+</span> <span class="dv">1</span>)<span class="op">%</span><span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span>] <span class="co"># modulo arithmetic condition: </span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>                                                                                        <span class="co"># filter to points whose day index is evenly divisible by n</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co"># define the points to be used for Hermite interpolation</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co"># for Hermite: use every Monday to avoid an extremely high degree polynomial</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co"># interpolating any additional points causes extreme endpoint oscillation that overwhelms the interior of the interval</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>exr_tuples_shorter <span class="op">=</span> [t <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all <span class="cf">if</span> (t[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">2</span>) <span class="op">%</span> <span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>I made a few important decisions when selecting the points for interpolation. For the spline, I used all available data points, as splines are piecewise polynomials and can handle a larger number of points without significant issues. The Lagrange polynomial, however, became extremely unstable near the beginning and end of the month when I used all available points. In order to reduce the degree of the polynomial, I chose to interpolate only the Mondays and Fridays of the month - Mondays were chosen because both the first and last business days of the month are Mondays, and Fridays since they are the last business days of each week. If the goal is to estimate the exchange rate over the weekends, where we have no true value due to the weekend closures, it makes sense to interpolate the data immediately adjacent to the weekend days. For the Hermite polynomial, I only used the Mondays of the month, as including any additional points caused the estimate near the ends of the interval to grow to extreme, highly implausible values.</p>
+<p>I made a few important decisions when selecting the points for interpolation. For the spline, I used all available data points, as splines are piecewise polynomials and can handle a larger number of points without significant issues. The Lagrange polynomial, however, became extremely unstable near the beginning and end of the month when I used all available points. In order to reduce the degree of the polynomial, I chose to interpolate only the Mondays and Fridays of the month - Mondays were chosen because both the first and last business days of the month are Mondays, and Fridays since they are the last business days of each week. If the goal is to estimate the exchange rate over the weekends, where we have no true value due to the weekend closures, it makes sense to interpolate the data immediately adjacent to the weekend days. For the Hermite polynomial, I only used the Mondays of the month, as including any additional points caused the estimates near the ends of the interval to exhibit Runge’s Phenomenon and grow to extreme, highly implausible values.</p>
 <p>With everything defined, we can now compute our spline, Lagrange, and Hermite approximations.</p>
-<div id="512d437e" class="cell" data-execution_count="10">
+<div id="e0639883" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># define symbolic variable x for sympy expressions</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> sp.symbols(<span class="st">"x"</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1039,88 +1080,98 @@ window.Quarto = {
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
-<section id="approximations" class="level3">
-<h3 class="anchored" data-anchor-id="approximations">Approximations</h3>
-<p>Now that we have computed our spline, Lagrange, and Hermite approximations, we can evaluate them over the month of November 2026 and plot the results.</p>
-<div id="1e8e02c1" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># evaluate the approximations over the month of November 2026</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>x_vals <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="bu">max</span>(exr[<span class="st">"day_index"</span>]<span class="op">+</span><span class="dv">2</span>), <span class="bu">max</span>(exr[<span class="st">"day_index"</span>])<span class="op">*</span><span class="dv">2</span><span class="op">+</span><span class="dv">4</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>s_vals <span class="op">=</span> evalExpression(spline, x, x_vals)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>l_vals <span class="op">=</span> evalExpression(lagrange, x, x_vals)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>h_vals <span class="op">=</span> evalExpression(hermite, x, x_vals)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the resulting values</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">5.5</span>))</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, l_vals, label<span class="op">=</span><span class="st">"Lagrange Polynomial"</span>, color <span class="op">=</span> <span class="st">"forestgreen"</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, h_vals, label<span class="op">=</span><span class="st">"Hermite Polynomial"</span>, color <span class="op">=</span> <span class="st">"darkorange"</span>)</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, s_vals, label<span class="op">=</span><span class="st">"Cubic Spline"</span>, color <span class="op">=</span> <span class="st">"crimson"</span>)</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>plt.scatter([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], [t[<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], label<span class="op">=</span><span class="st">"Observed Data"</span>, color <span class="op">=</span> <span class="st">"black"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Approximations of USD to EURO exchange rate, November 2026"</span>)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exchange Rate (USD to EURO)"</span>)</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<section id="derivatives" class="level3">
+<h3 class="anchored" data-anchor-id="derivatives">Derivatives</h3>
+<p>Using derive() to estimate the derivative at each point generates the following plot:</p>
+<div id="a1997569" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">### derivatives</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>exr_int_dict <span class="op">=</span> {point[<span class="dv">0</span>]<span class="op">-</span><span class="dv">2</span>: point[<span class="dv">1</span>] <span class="cf">for</span> point <span class="kw">in</span> exr_tuples_all} <span class="co"># my derive() requires the integer index to start at 0</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>exr_int_dict_start <span class="op">=</span> <span class="dv">2</span> <span class="co"># with actual starting x-value recorded elsewhere</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>exr_with_derivatives <span class="op">=</span> []</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> point <span class="kw">in</span> exr_tuples_all:</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    x_val <span class="op">=</span> point[<span class="dv">0</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    f_x <span class="op">=</span> point[<span class="dv">1</span>]</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    f_prime_x <span class="op">=</span> derive(exr_int_dict, x_val, x_start<span class="op">=</span>exr_int_dict_start, step<span class="op">=</span><span class="dv">1</span>, candidate_functions<span class="op">=</span>function_dict)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    exr_with_derivatives.append((x_val, f_x, f_prime_x))</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">5.5</span>))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>plt.scatter([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_with_derivatives], [t[<span class="dv">2</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_with_derivatives], color <span class="op">=</span> <span class="st">"black"</span>, s<span class="op">=</span><span class="dv">10</span>, zorder<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>plt.axhline(y<span class="op">=</span><span class="dv">0</span>, color <span class="op">=</span> <span class="st">"gray"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Approximations of USD to EURO exchange rate derivative, November 2026"</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exchange Rate Change (USD to EURO / Day)"</span>)</span>
 <span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="p6_files/figure-html/cell-12-output-1.png" width="672" height="486" class="figure-img"></p>
+<p><img src="p6_files/figure-html/cell-12-output-1.png" width="686" height="486" class="figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>There are a few observations to make here. Within the month of November 2026, of the three approximations, the spline appears to follow the observed data most closely, smoothly filling the gaps between the observed data points. The Lagrange polynomial approximation, while very similar to the spline near the middle of the month, seems to notably underestimate the exchange rate at the beginning of the month and overestimate it at the end of the month. The Hermite polynomial approximation, despite only interpolating five points, seems to follow the general trend of the data more closely than the Lagrange polynomial, but seems to be less flexible than the other approximations.</p>
-<p>As for the times outside of the month of November 2026, both the Lagrange and Hermite approximations seem to diverge significantly for the expected exchange rate. As soon as we move 2 days away from the endpoints of the observed data, the estimates from the Lagrange polynomial read improbably high before Monday, November 2nd, and improbably low after Monday, November 30th. While the effect isn’t as pronounced, the Hermite polynomial’s estimates also begin to rapidly drop on either end of the month. As for the spline, it makes no estimate outside of the interval of the observed data, as it is a piecewise polynomial that is only defined on the interval of the observed data.</p>
+<p>Even though there is a clear downward trend in the USD-to-Euro exchange rate over the month of November 2026, the derivative estimates are not consistently negative. This accurately reflects the small local oscillations in our data, particularly near the beginning and end of the month, where exchange rates oscillate between relatively higher and lower values each day, while still decreasing across intervals larger than one day. Even so, the derivatives imply that the USD-to-Euro exchange rate is relatively stable day to day, with the largest observed daily change having a magnitude of less than 3 cents per Euro.</p>
+<p>These results indicate that our <code>derive()</code> function is likely working as intended, since the signs and magnitudes of the estimated derivatives approximately match their expected values.</p>
 </section>
-<section id="errors" class="level3">
-<h3 class="anchored" data-anchor-id="errors">Errors</h3>
-<p>Since we are working with discrete numeric data, we can’t find the exact error of our approximations. We can compare each polynomial to all observed data points: the absolute error should be zero at the points it interpolates, while the errors at the remaining points show how well it fits data it was not constructed to match.</p>
-<div id="1cf0b214" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate a plot of the absolute errors of the Lagrange and Hermite approximations at the observed data points </span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># there's no point in plotting the spline's error since it interpolates every point</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>x_obs <span class="op">=</span> np.array([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all])</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>y_obs <span class="op">=</span> np.array([t[<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all])</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>lagrange_errors <span class="op">=</span> np.<span class="bu">abs</span>(np.array(evalExpression(lagrange, x, x_obs), dtype<span class="op">=</span><span class="bu">float</span>) <span class="op">-</span> y_obs)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>hermite_errors <span class="op">=</span> np.<span class="bu">abs</span>(np.array(evalExpression(hermite, x, x_obs), dtype<span class="op">=</span><span class="bu">float</span>) <span class="op">-</span> y_obs)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>plt.scatter(x_obs, lagrange_errors, label<span class="op">=</span><span class="st">"Lagrange Polynomial"</span>, color <span class="op">=</span> <span class="st">"forestgreen"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>plt.scatter(x_obs, hermite_errors, label<span class="op">=</span><span class="st">"Hermite Polynomial"</span>, color <span class="op">=</span> <span class="st">"darkorange"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Absolute errors of Lagrange and Hermite approximations at observed data points"</span>)</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Error (USD to EURO)"</span>)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="approximations" class="level3">
+<h3 class="anchored" data-anchor-id="approximations">Approximations</h3>
+<p>Now that we have computed our spline, Lagrange, and Hermite approximations, we can evaluate them over the month of November 2026 and plot the results.</p>
+<div id="bac4ddb4" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># evaluate the approximations over the month of November 2026, on the interval of observed data</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 11/02/2026 - 11/30/2026</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>x_vals <span class="op">=</span> np.linspace(<span class="dv">2</span>, <span class="bu">max</span>(exr[<span class="st">"day_index"</span>]), <span class="dv">200</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>s_vals <span class="op">=</span> evalExpression(spline, x, x_vals)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>l_vals <span class="op">=</span> evalExpression(lagrange, x, x_vals)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>h_vals <span class="op">=</span> evalExpression(hermite, x, x_vals)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the resulting values</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">5.5</span>))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, l_vals, label<span class="op">=</span><span class="st">"Lagrange Polynomial"</span>, color <span class="op">=</span> <span class="st">"forestgreen"</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, h_vals, label<span class="op">=</span><span class="st">"Hermite Polynomial"</span>, color <span class="op">=</span> <span class="st">"darkorange"</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, s_vals, label<span class="op">=</span><span class="st">"Cubic Spline"</span>, color <span class="op">=</span> <span class="st">"crimson"</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plt.scatter([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], [t[<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], label<span class="op">=</span><span class="st">"Observed Data"</span>, color <span class="op">=</span> <span class="st">"black"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Approximations of USD to EURO exchange rate, November 2026"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exchange Rate (USD to EURO)"</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="p6_files/figure-html/cell-13-output-1.png" width="708" height="486" class="figure-img"></p>
+<p><img src="p6_files/figure-html/cell-13-output-1.png" width="680" height="486" class="figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>At a glance, this plot does not tell us much about the performance of the Lagrange and Hermite approximations. The Lagrange polynomial has a few days near the start of the month with significantly higher error than the Hermite polynomial, but other than that most of their errors are very similar. Additionally, the Lagrange polynomial interpolates more points than the Hermite polynomial, giving it almost twice as many points with zero error.</p>
-<p>As an additional supplement, we can also perform an absolute pairwise comparison of the three approximations to see how closely they match each other.</p>
-<div id="4fc4bde4" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate a plot of the pairwise absolute differences between the three approximations</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(l_vals)<span class="op">-</span>np.array(h_vals)), label<span class="op">=</span><span class="st">"Lagrange - Hermite"</span>)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(l_vals)<span class="op">-</span>np.array(s_vals)), label<span class="op">=</span><span class="st">"Lagrange - spline"</span>)</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(h_vals)<span class="op">-</span>np.array(s_vals)), label<span class="op">=</span><span class="st">"Hermite - spline"</span>)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Pairwise absolute differences between approximation methods"</span>)</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Error (USD to EURO)"</span>)</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>There are a few observations to make here. Within the month of November 2026, of the three approximations, the spline appears to follow the observed data most closely, smoothly filling the gaps between the observed data points. The Lagrange polynomial approximation, while very similar to the spline near the middle of the month, seems to notably underestimate the exchange rate at the beginning of the month and overestimate it at the end of the month, exhibiting a small Runge’s Phenomenon. The Hermite polynomial approximation, despite only interpolating five points, seems to follow the general downward trend of the data more closely than the Lagrange polynomial, but is less flexible than the other approximations and almost completely misses the local maxima and minima near the ends of the month.</p>
+<p>We can also expand the interval on which we evaluate our approximations to see how they perform outside the interval.</p>
+<div id="9f51f4e3" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># evaluate the approximations over the month of November 2026, with an extended interval</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 10/31/2026 - 12/02/2026</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>x_vals_wide <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="bu">max</span>(exr[<span class="st">"day_index"</span>])<span class="op">+</span><span class="dv">2</span>, <span class="dv">200</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>s_vals <span class="op">=</span> evalExpression(spline, x, x_vals)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>l_vals <span class="op">=</span> evalExpression(lagrange, x, x_vals)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>h_vals <span class="op">=</span> evalExpression(hermite, x, x_vals)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the resulting values</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">5.5</span>))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals_wide, l_vals, label<span class="op">=</span><span class="st">"Lagrange Polynomial"</span>, color <span class="op">=</span> <span class="st">"forestgreen"</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals_wide, h_vals, label<span class="op">=</span><span class="st">"Hermite Polynomial"</span>, color <span class="op">=</span> <span class="st">"darkorange"</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals_wide, s_vals, label<span class="op">=</span><span class="st">"Cubic Spline"</span>, color <span class="op">=</span> <span class="st">"crimson"</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>plt.scatter([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], [t[<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all], label<span class="op">=</span><span class="st">"Observed Data"</span>, color <span class="op">=</span> <span class="st">"black"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Approximations of USD to EURO exchange rate, November 2026"</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exchange Rate (USD to EURO)"</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1129,17 +1180,103 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Here, the Hermite polynomial and spline seem to be the most similar approximations. We can also see that whenever the Lagrange polynomial is compared to the other approximations, the absolute difference is much higher at the beginning of the month, and somewhat less so at the end of the month.</p>
+<p>For times outside the month of November 2026, both the Lagrange and Hermite approximations seem to diverge significantly from the expected exchange rate. As soon as we move 2 days away from the endpoints of the observed data, the estimates from the Lagrange polynomial are improbably high before Monday, November 2nd, and improbably low after Monday, November 30th. While the effect isn’t as pronounced, the Hermite polynomial’s estimates also begin to rapidly drop on either end of the month. As for the spline, it makes no estimate outside of the interval of the observed data, as it is a piecewise polynomial that is only defined on the interval of the observed data.</p>
+</section>
+<section id="errors" class="level3">
+<h3 class="anchored" data-anchor-id="errors">Errors</h3>
+<p>Since we are working with discrete numeric data, we can’t find the exact error of our approximations. As a substitute, we can compare each polynomial to all observed data points: the absolute error should be zero at the points it interpolates, while the errors at the remaining points show how well it fits the data it was not constructed to match.</p>
+<div id="a45c3433" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate a plot of the absolute errors of the Lagrange and Hermite approximations at the observed data points </span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># there's no point in plotting the spline's error since it interpolates every point</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># get errors</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>x_obs <span class="op">=</span> np.array([t[<span class="dv">0</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all])</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>y_obs <span class="op">=</span> np.array([t[<span class="dv">1</span>] <span class="cf">for</span> t <span class="kw">in</span> exr_tuples_all])</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>lagrange_errors <span class="op">=</span> np.<span class="bu">abs</span>(np.array(evalExpression(lagrange, x, x_obs), dtype<span class="op">=</span><span class="bu">float</span>) <span class="op">-</span> y_obs)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>hermite_errors <span class="op">=</span> np.<span class="bu">abs</span>(np.array(evalExpression(hermite, x, x_obs), dtype<span class="op">=</span><span class="bu">float</span>) <span class="op">-</span> y_obs)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>plt.scatter(x_obs, lagrange_errors, label<span class="op">=</span><span class="st">"Lagrange Polynomial"</span>, color <span class="op">=</span> <span class="st">"forestgreen"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>plt.scatter(x_obs, hermite_errors, label<span class="op">=</span><span class="st">"Hermite Polynomial"</span>, color <span class="op">=</span> <span class="st">"darkorange"</span>, s<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Absolute errors of Lagrange and Hermite approximations at observed data points"</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Error (USD to EURO)"</span>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="p6_files/figure-html/cell-15-output-1.png" width="708" height="486" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>At a glance, this plot does not tell us much about the performance of the Lagrange and Hermite approximations. The Lagrange polynomial has a few days near the start of the month with significantly higher error than the Hermite polynomial, but, other than that, most of their errors appear to be very similar. Additionally, the Lagrange polynomial interpolates more points than the Hermite polynomial, giving it almost twice as many points with zero error. A boxplot that excludes each polynomial’s interpolation points provides a fairer comparison of overall error.</p>
+<div id="56250183" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># remove interpolation points</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>lagrange_error_noint <span class="op">=</span> [lagrange_errors[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(lagrange_errors)) <span class="cf">if</span> (i<span class="op">%</span><span class="dv">5</span> <span class="op">!=</span> <span class="dv">0</span> <span class="kw">and</span> (i<span class="op">+</span><span class="dv">4</span>)<span class="op">%</span><span class="dv">5</span> <span class="op">!=</span> <span class="dv">0</span>)]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>hermite_error_noint <span class="op">=</span> [hermite_errors[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(hermite_errors)) <span class="cf">if</span> i<span class="op">%</span><span class="dv">5</span> <span class="op">!=</span> <span class="dv">0</span> ]</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the boxplot</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>plt.grid(zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>plt.boxplot([lagrange_error_noint, hermite_error_noint], </span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>            tick_labels<span class="op">=</span>[<span class="st">"Lagrange Errors"</span>, <span class="st">"Hermite Errors"</span>], </span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>            patch_artist<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>            boxprops<span class="op">=</span><span class="bu">dict</span>(facecolor<span class="op">=</span><span class="st">'lightgrey'</span>, edgecolor<span class="op">=</span><span class="st">'grey'</span>),</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>            medianprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">'black'</span>, linewidth<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Error distribution of Lagrange and Hermite approximations at uninterpolated data points"</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Error (USD to EURO)"</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="p6_files/figure-html/cell-16-output-1.png" width="737" height="468" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Here, we can see that the Lagrange polynomial has lower median error than the Hermite polynomial at the uninterpolated points. However, it also has the largest single errors due to the oscillation near the ends of the interval.</p>
+<p>As an additional supplement, we can also perform an absolute pairwise comparison of the three approximations to see how closely they match each other.</p>
+<div id="e7fb1cb6" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate a plot of the pairwise absolute differences between the three approximations</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="fl">5.5</span>))</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>plt.grid()</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(l_vals)<span class="op">-</span>np.array(h_vals)), label<span class="op">=</span><span class="st">"Lagrange - Hermite"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(l_vals)<span class="op">-</span>np.array(s_vals)), label<span class="op">=</span><span class="st">"Lagrange - spline"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>plt.plot(x_vals, np.<span class="bu">abs</span>(np.array(h_vals)<span class="op">-</span>np.array(s_vals)), label<span class="op">=</span><span class="st">"Hermite - spline"</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Pairwise absolute differences between approximation methods"</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Error (USD to EURO)"</span>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="p6_files/figure-html/cell-17-output-1.png" width="680" height="486" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This plot is a bit messy, but it seems that the Hermite polynomial and spline are the most similar approximations overall, as the difference between the two does not have any large spikes on particular days. Two methods agreeing with each other is generally a sign that both are accurate, or at least not horribly inaccurate. We can also see that whenever the Lagrange polynomial is compared to the other approximations, the absolute difference is much higher at the beginning of the month, and somewhat less so at the end of the month.</p>
 </section>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
-<p>Out of the three approximations, I would argue that the cubic spline is the best estimator over the month of November because it interpolates every known value, remains within physically possible values, and shows little endpoint distortion. It is, however, limited to use within the month. The Lagrange and Hermite polynomials provide estimates outside of November, but neither should be used confidently for extrapolation since their estimates do not make logical sense beyond the interval - especially when their values become negative.</p>
+<p>Out of the three approximations, I would argue that the cubic spline is the best estimator over the month of November because it interpolates every known value, remains within physically possible values, and shows little endpoint distortion. It also effectively describes the small natural oscillations near the beginning and end of November, which the other polynomial methods fail to do. It is, however, limited to use within the range of the observed data (11/02/2026-11/30/2026). The Lagrange and Hermite polynomials provide estimates outside of this interval, but neither should be used confidently for extrapolation since their estimates do not make logical sense beyond the interval - especially when their values become negative.</p>
 <p>The actual errors in these approximations cannot be determined because the true function determining the exchange rate remains unknown. However, the pairwise differences indicate that the Hermite and spline approximations agree most closely, differing by less than <span class="math inline">\(0.01\)</span> throughout the entire month of November. The largest differences occur near the endpoints, where the polynomial approximations visually seem to be too high or too low.</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>The cubic spline is the most appropriate approximation of the U.S. Dollar to Euro exchange rate over the month of November 2026 because it interpolates each known data point and lacks the unusual endpoint behavior of the high-degree polynomial methods. The Lagrange and Hermite polynomials can estimate values outside the interval, but their extrapolated values become increasingly unrealistic the farther they are from the observed interval. Overall, estimates should be limited to the spline method in November.</p>
+<p>The cubic spline is the most appropriate approximation of the U.S. Dollar to Euro exchange rate over the month of November 2026 because it interpolates each known data point and captures the existing local maxima and minima near the beginning and end of the month without experiencing Runge’s Phenomenon. The Lagrange and Hermite polynomials can estimate values outside the interval, but their extrapolated values become increasingly unrealistic the farther they are from the observed interval. Overall, estimates should be limited to the spline method on the interval of observed data in November (11/02/2026-11/30/2026).</p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
